@@ -1,0 +1,39 @@
+volumes:
+  mysql:
+    name: mysql
+  wordpress:
+    name: wordpress
+
+networks:
+  my-awesome-network:
+    name: my-awesome-network
+    driver: bridge
+
+version: "3"
+services:
+  my-awesome-database:
+    image: mysql:5.7
+    container_name: my-awesome-database
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+      MYSQL_ROOT_PASSWORD: wordpress
+    volumes:
+      - mysql:/var/lib/mysql
+    networks:
+      - my-awesome-network
+  my-awesome-wordpress:
+    build: .
+    image: my-wordpress
+    container_name: my-awesome-wordpress
+    restart: unless-stopped
+    depends_on:
+      - my-awesome-database
+    ports:
+      - "8080:80"
+    volumes:
+      - wordpress:/var/www/html
+    networks:
+      - my-awesome-network
